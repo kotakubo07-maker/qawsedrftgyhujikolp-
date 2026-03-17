@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>勾玉</title>
+<style>
+body {
+  margin: 0;
+  background: black;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.158/build/three.min.js"></script>
+
+<script>
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+camera.position.z = 5;
+
+const renderer = new THREE.WebGLRenderer();
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const material = new THREE.MeshStandardMaterial({ color: 0xffffff });
+
+const big = new THREE.Mesh(
+  new THREE.SphereGeometry(1, 32, 32),
+  material
+);
+
+const small = new THREE.Mesh(
+  new THREE.SphereGeometry(0.5, 32, 32),
+  material
+);
+small.position.set(0.7, -0.7, 0);
+
+const magatama = new THREE.Group();
+magatama.add(big);
+magatama.add(small);
+scene.add(magatama);
+
+const light = new THREE.PointLight(0xffffff, 1);
+light.position.set(5, 5, 5);
+scene.add(light);
+
+let 自動 = true;
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowUp") magatama.rotation.x -= 0.1;
+  if (e.key === "ArrowDown") magatama.rotation.x += 0.1;
+  if (e.key === "ArrowLeft") magatama.rotation.y -= 0.1;
+  if (e.key === "ArrowRight") magatama.rotation.y += 0.1;
+  if (e.key === " ") 自動 = !自動;
+});
+
+function うごかす() {
+  requestAnimationFrame(うごかす);
+
+  if (自動) {
+    magatama.rotation.y += 0.01;
+  }
+
+  renderer.render(scene, camera);
+}
+うごかす();
+
+window.addEventListener("resize", () => {
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+});
+</script>
+
+</body>
+</html>
